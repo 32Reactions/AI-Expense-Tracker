@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="hero">
+    <p class="eyebrow">Personal Finance Dashboard</p>
+    <h1>AI Expense Tracker</h1>
+    <p class="hero-copy">Log expenses in seconds, stay on top of spending, and get helpful insights at a glance.</p>
+</header>
+
+<section class="grid dashboard-top">
+    <article class="card">
+        <div class="card-head">
+            <h2>Add Expense</h2>
+            <p>Add a new record to keep your dashboard up to date.</p>
+        </div>
+
+        <form action="{{ url_for('add_expense') }}" method="POST" class="expense-form">
+            <label>
+                Expense Title
+                <input type="text" name="title" placeholder="e.g. Lunch with team" required>
+            </label>
+
+            <label>
+                Amount (£)
+                <input type="number" step="0.01" min="0" name="amount" placeholder="0.00" required>
+            </label>
+
+            <label>
+                Category
+                <input type="text" name="category" placeholder="e.g. Food" required>
+            </label>
+
+            <label>
+                Date
+                <input type="date" name="date" id="expense-date" required>
+            </label>
+
+            <button type="submit">Add Expense</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="card-head">
+            <h2>Summary</h2>
+            <p>A quick view of your current spending.</p>
+        </div>
+
+        <div class="metric">
+            <span class="metric-label">Total Spending</span>
+            <strong class="metric-value">£{{ '%.2f'|format(total_spending) }}</strong>
+        </div>
+
+        <h3>Spending by Category</h3>
+        <ul class="category-list">
+            {% for row in category_totals %}
+                <li>
+                    <span class="category-badge">{{ row['category'] }}</span>
+                    <strong>£{{ '%.2f'|format(row['total']) }}</strong>
+                </li>
+            {% else %}
+                <li class="empty-state">No categories yet. Add your first expense to populate this section.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+
+<section class="grid dashboard-bottom">
+    <article class="card">
+        <div class="card-head">
+            <h2>Expense History</h2>
+            <p>Review every expense you have logged.</p>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                        <tr>
+                            <td>{{ expense['title'] }}</td>
+                            <td><span class="category-badge">{{ expense['category'] }}</span></td>
+                            <td>{{ expense['date'] }}</td>
+                            <td class="amount-cell">£{{ '%.2f'|format(expense['amount']) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">No expenses yet. Add your first expense above to get started.</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-head">
+            <h2>AI Insights</h2>
+            <p>Auto-generated observations based on your latest expense data.</p>
+        </div>
+
+        <ul class="insight-list">
+            {% for insight in insights %}
+                <li>{{ insight }}</li>
+            {% else %}
+                <li class="empty-state">No insights available yet. Add a few expenses to unlock insights.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}
